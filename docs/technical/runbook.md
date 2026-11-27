@@ -77,8 +77,19 @@ cd /tmp/riauba-portfolio
 
 This idempotent script (safe to run again any time, e.g. after a `Caddyfile` change) creates the
 unprivileged `deploy` system user, `/srv/riauba/{staging,production}/releases` owned by it,
-installs Caddy from its official apt repository, installs `infra/Caddyfile` to
-`/etc/caddy/Caddyfile` and reloads it, then prints the exact commands for the next step.
+installs Caddy from its official apt repository, generates `/etc/caddy/env` and the systemd
+drop-in that wires it into Caddy's unit (see step 5 below), validates and installs
+`infra/Caddyfile` to `/etc/caddy/Caddyfile`, and reloads/restarts Caddy, then prints the exact
+commands for the next step.
+
+`infra/production.env` (`PROD_HOSTS=riauba.org`) and `infra/staging.env`
+(`STAGING_HOSTS=staging.riauba.org`) are checked into the repo and read automatically by the
+script — there is no manual variable-setting step before or during this run.
+
+`infra/production.env`/`infra/staging.env` resolve to the real `riauba.org`/`staging.riauba.org`
+hostnames — the "Switch to riauba.org" checklist below is complete, so running
+`infra/setup-lxc.sh` again (e.g. after a Caddyfile change) is a safe no-op for these values, not
+a cutover step.
 
 ## 3. Register the GitHub Actions runner
 
@@ -99,12 +110,26 @@ homelab services), add two public hostnames pointing at this LXC's Caddy (port 8
 
 | Public hostname | Service (tunnel target) |
 | --- | --- |
-| `portfolio.riaubyne.eu` | `http://<portfolio-lxc-ip>:80` |
-| `portfolio-staging.riaubyne.eu` | `http://<portfolio-lxc-ip>:80` |
+| `riauba.org` | `http://<portfolio-lxc-ip>:80` |
+| `staging.riauba.org` | `http://<portfolio-lxc-ip>:80` |
 
-Both temporary hostnames point at the *same* Caddy instance — `infra/Caddyfile`'s two site
-blocks (addressed by `PROD_HOSTS`/`STAGING_HOSTS`) tell it apart by the `Host` header, routing
-each to its own environment's `current` directory.
+Both hostnames point at the *same* Caddy instance — `infra/Caddyfile`'s two site blocks
+(addressed by `PROD_HOSTS`/`STAGING_HOSTS`) tell it apart by the `Host` header, routing each to
+its own environment's `current` directory. The original temporary `portfolio.riaubyne.eu`/
+`portfolio-staging.riaubyne.eu` hostnames from spec 004's initial rollout no longer resolve.
+
+!!! warning "riauba.org/www.riauba.org: check the DNS record *type*, not just that a Tunnel hostname exists"
+    `staging.riauba.org` is correctly a **Tunnel**-type DNS record. The apex `riauba.org` (and
+    `www.riauba.org`) can independently have a leftover plain **A** record (e.g. a registrar's
+    default parking IP) that silently takes precedence even after a Tunnel public hostname entry
+    for the same name is added in the Zero Trust dashboard — Cloudflare does not always overwrite
+    an existing conflicting record. Symptom: Cloudflare returns `522` (connection timed out) for
+    `riauba.org` while `curl -H "Host: riauba.org" http://localhost:80/` run directly on the LXC
+    returns a clean `200` from Caddy — i.e. Caddy is fine, the DNS record just never routes
+    through the Tunnel. Fix: in the DNS tab (not just Zero Trust → Tunnels → Public Hostname),
+    delete the stale A record for `riauba.org`/`www.riauba.org` and re-add the hostname from the
+    Tunnel's Public Hostname screen so Cloudflare creates the correct Tunnel-type record, same as
+    `staging.riauba.org`'s.
 
 ## 5. Set the GitHub Environment variables
 
@@ -112,16 +137,18 @@ In the GitHub repository's **Settings → Environments**, configure both `stagin
 `production` (create them if they don't exist yet) with these **Environment variables** (not
 secrets — none are needed):
 
-| Environment | `SITE_URL` | `PROD_NOINDEX` | `PROD_HOSTS` / `STAGING_HOSTS` |
-| --- | --- | --- | --- |
-| `staging` | `https://portfolio-staging.riaubyne.eu` | n/a | `STAGING_HOSTS=portfolio-staging.riaubyne.eu` (set once on the LXC, see below) |
-| `production` | `https://portfolio.riaubyne.eu` | `true` | `PROD_HOSTS=portfolio.riaubyne.eu` (set once on the LXC, see below) |
+| Environment | `SITE_URL` | `PROD_NOINDEX` |
+| --- | --- | --- |
+| `staging` | `https://staging.riauba.org` | n/a |
+| `production` | `https://riauba.org` | `false` |
 
 `SITE_URL` and `PROD_NOINDEX` are read by the deploy workflows (`vars.SITE_URL`,
 `vars.PROD_NOINDEX`) and passed to `make build`. `PROD_HOSTS`/`STAGING_HOSTS` are **not** GitHub
-Environment variables — they're plain environment variables exported wherever Caddy itself runs
-(e.g. in `/etc/default/caddy` or the systemd unit's `Environment=` on the LXC), since only Caddy
-reads them (see `infra/Caddyfile`).
+Environment variables — only Caddy reads them (see `infra/Caddyfile`), and they live in the two
+checked-in files `infra/production.env`/`infra/staging.env`, read automatically by
+`infra/setup-lxc.sh` and merged into the systemd `EnvironmentFile` at `/etc/caddy/env`. To change
+either hostname later, edit the corresponding file directly, then either re-run
+`infra/setup-lxc.sh`, or run `systemctl daemon-reload && systemctl restart caddy` yourself.
 
 ## 6. First deploy
 
@@ -131,8 +158,8 @@ reads them (see `infra/Caddyfile`).
 2. Watch the workflow run in the **Actions** tab. The `deploy` job only runs if
    `github.actor == github.repository_owner` — a safety gate so only Andrius' own pushes can
    ever reach the homelab runner.
-3. Confirm with `curl -I https://portfolio-staging.riaubyne.eu/` (or just open it in a browser)
-   and check the `X-Robots-Tag: noindex, nofollow` header is present.
+3. Confirm with `curl -I https://staging.riauba.org/` (or just open it in a browser) and check
+   the `X-Robots-Tag: noindex, nofollow` header is present.
 4. For production: **Actions → deploy-production → Run workflow**, type `deploy` into the
    `confirm` input, leave `ref` empty (defaults to the sha currently live on staging). Watch
    `resolve-ref` → `build` → `deploy` run in order.
@@ -158,31 +185,46 @@ journalctl -u actions.runner.* -f    # the GitHub Actions runner service
 environment; `/srv/riauba/<env>/DEPLOYED` always holds the sha and UTC timestamp of the release
 `current` points at right now.
 
-## "Switch to riauba.org" checklist
+`infra/setup-lxc.sh` validates the Caddyfile (`caddy validate --config`, with `PROD_HOSTS`/
+`STAGING_HOSTS` exported into that same shell) against its *source* copy in the repo checkout
+before ever installing it to `/etc/caddy/Caddyfile` — a validation failure is never installed and
+never touches the running Caddy service, so if `journalctl -u caddy` shows Caddy still serving an
+old config after a script run, check the script's own output first for a validate error. The
+resolved hostnames are merged into `/etc/caddy/env` (a systemd `EnvironmentFile`, mode `0600`,
+owned by root) and wired into Caddy's unit via the drop-in
+`/etc/systemd/system/caddy.service.d/10-riauba-env.conf`; the script only restarts Caddy (instead
+of the cheaper `systemctl reload`) when either file's content actually changed in that run —
+`caddy reload`'s live config hot-swap never re-reads a systemd `EnvironmentFile`.
+
+## "Switch to riauba.org" checklist (staging done, production DNS still open)
 
 Spec 004's third user story: moving production from the temporary `portfolio.riaubyne.eu`
-hostname to the real `riauba.org` domain must be a configuration change only, never a code
-change.
+hostname to the real `riauba.org` domain was meant to be a configuration change only, never a
+code change. The temporary `*.riaubyne.eu` hostnames no longer resolve at all, but `riauba.org`
+itself is **not reachable yet** — see the warning under step 4 above: its DNS record (and
+`www.riauba.org`'s) is a stale plain **A** record to an unrelated IP, not a Tunnel record, so
+Cloudflare returns `522` for it. Confirmed via `curl -H "Host: riauba.org"
+http://localhost:80/` run directly on the LXC, which returns a clean `200` from Caddy — the
+Caddy/app side is correct; only the Cloudflare DNS record needs fixing (see that warning for the
+exact fix).
 
-1. Add the `riauba.org` domain to the Cloudflare account (Cloudflare dashboard → Add a site),
-   and point its nameservers at Cloudflare per Cloudflare's own onboarding instructions.
-2. Add two new Cloudflare Tunnel public hostnames, same pattern as step 4 above:
-   `riauba.org` and `staging.riauba.org` → the portfolio LXC's Caddy. Also add `www.riauba.org`
-   as a redirect to `riauba.org` (Cloudflare's own redirect rules, not Caddy).
-3. Update `PROD_HOSTS` (on the LXC, where Caddy reads it) to include `riauba.org` — Caddy's
-   site-address list is comma-separated, so this can be `riauba.org,portfolio.riaubyne.eu` during
-   a transition period, or just `riauba.org` once the temporary hostname is retired. Update
-   `STAGING_HOSTS` similarly to include `staging.riauba.org`.
-4. Update the `production` GitHub Environment's `SITE_URL` variable to `https://riauba.org`
-   (and `staging`'s to `https://staging.riauba.org`).
-5. Set the `production` Environment's `PROD_NOINDEX` variable to `false` — production is now
-   meant to be indexed by search engines.
-6. Redeploy production (**Actions → deploy-production → Run workflow**, `confirm=deploy`) so the
-   next build picks up the new `SITE_URL` (canonical/OG URLs) and `PROD_NOINDEX=false` (the
-   `dist/.noindex` sentinel is no longer written, so Caddy stops sending the noindex header).
-7. Verify: `make smoke ENV=production` (with `PROD_URL=https://riauba.org` exported locally, or
-   just `curl -I https://riauba.org/`) — confirm `X-Robots-Tag` is **absent**, `/robots.txt`
-   now says `Allow: /`, and the canonical URL in the page source reads `https://riauba.org/...`.
+1. ~~Add the `riauba.org` domain to the Cloudflare account~~ — done.
+2. Add Cloudflare Tunnel public hostnames `riauba.org`/`staging.riauba.org` → the portfolio
+   LXC's Caddy, plus `www.riauba.org` → `riauba.org` redirect. **`staging.riauba.org` is done**
+   (a correct Tunnel-type DNS record). `riauba.org`/`www.riauba.org` are **not** — delete their
+   stale A records and re-add them from the Tunnel's Public Hostname screen (see the warning
+   under step 4 above). (The Caddy-side `PROD_HOSTS`/`STAGING_HOSTS` values were already
+   `riauba.org`/`staging.riauba.org` via `infra/production.env`/`infra/staging.env`, per
+   `docs/specs/004-deployment-setup-lxc-fixes.plan.md`, and are confirmed working.)
+3. ~~Update the `production`/`staging` GitHub Environment `SITE_URL` variables to
+   `https://riauba.org`/`https://staging.riauba.org`~~ — done.
+4. ~~Set the `production` Environment's `PROD_NOINDEX` variable to `false`~~ — done; production
+   is now indexable by search engines, once it's actually reachable.
+5. Redeploy production (**Actions → deploy-production → Run workflow**, `confirm=deploy`) so the
+   next build picks up `PROD_NOINDEX=false` (the `dist/.noindex` sentinel stops being written, so
+   Caddy stops sending the noindex header) — still to do after this merges.
+6. Verify: `make smoke ENV=production` — confirm `X-Robots-Tag` is **absent**, `/robots.txt` says
+   `Allow: /`, and the canonical URL in the page source reads `https://riauba.org/...`.
 
 ## Repository hardening
 
