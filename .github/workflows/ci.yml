@@ -80,6 +80,12 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
       - run: npm ci
+      # `npm run build` (unlike the Makefile's `build` target) doesn't set
+      # SITE_URL itself -- `astro build` requires it (src/lib/site-url.ts,
+      # spec 004 AC-1) and fails the whole job otherwise. Same default as
+      # `make build`'s `${SITE_URL-https://riauba.org}`.
       - run: npm run build
+        env:
+          SITE_URL: https://riauba.org
       - run: npm run build:pdf
       - run: npx playwright test --config=playwright.visual.config.ts
