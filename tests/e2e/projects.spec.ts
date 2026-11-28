@@ -203,13 +203,44 @@ test.describe("/projects/<slug> detail page (AC-4)", () => {
 });
 
 test.describe("/projects/<slug> TODO-paragraph stripping (AC-5)", () => {
-  test("atsidek and payments-migration never render the literal text TODO in <main>", async ({
+  test("atsidek, payments-migration and forex-agent never render the literal text TODO in <main>", async ({
     page,
   }) => {
-    for (const id of ["atsidek", "payments-migration"]) {
+    for (const id of ["atsidek", "payments-migration", "forex-agent"]) {
       await page.goto(`/projects/${id}`);
       const mainText = await page.locator("main").innerText();
       expect(mainText).not.toContain("TODO");
     }
+  });
+});
+
+test.describe("/projects/forex-agent detail page (spec 006, AC-2/AC-3)", () => {
+  test("shows only a visible Live link to the real demo URL, and no Repo or Docs button", async ({
+    page,
+  }) => {
+    const forexAgent = readProjects().find((p) => p.id === "forex-agent")!;
+    await page.goto("/projects/forex-agent");
+    const visibleKinds = readVisibleProjectLinkKinds(forexAgent.links);
+    expect(visibleKinds).toEqual(["live"]);
+    const buttons = page.locator(".project-link-button");
+    await expect(buttons).toHaveCount(1);
+    await expect(buttons.first()).toHaveAttribute(
+      "href",
+      "https://forex-agent.riaubyne.eu/",
+    );
+    await expect(buttons.first()).toHaveText("Live");
+    await expect(page.getByRole("link", { name: "Repo" })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "Docs" })).toHaveCount(0);
+  });
+
+  test("shows the shared public demo login as ordinary body text, not a secret", async ({
+    page,
+  }) => {
+    await page.goto("/projects/forex-agent");
+    const main = page.locator("main");
+    await expect(main).toContainText("Demo login: admin / admin");
+    // Not styled/marked as a secret: rendered as plain paragraph/strong text,
+    // never inside a <code> element.
+    await expect(main.locator("code")).toHaveCount(0);
   });
 });
