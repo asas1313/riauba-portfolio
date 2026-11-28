@@ -34,12 +34,20 @@ test.describe("/how-this-site-was-built page (AC-6)", () => {
     await page.goto("/how-this-site-was-built");
     const main = page.locator("main");
     const specsWithPr = specs.filter((spec) => spec.pr);
-    const specsWithoutPr = specs.filter((spec) => !spec.pr);
 
     // Sanity check on the fixture itself: this only proves something if
-    // content/docs/specs actually has at least one spec of each kind.
+    // content/docs/specs has at least one spec with a PR link. Unlike a
+    // "specsWithoutPr.length > 0" check (removed: every real spec has
+    // accumulated a PR line over time, so that assertion was bound to go
+    // stale and did, breaking CI on main with no code change at fault),
+    // this doesn't depend on the catalog always containing a spec of a
+    // particular kind -- "no PR link for specs that don't have one" is
+    // still fully proven below by `allPrHrefs` containing nothing outside
+    // `expectedHrefs` and matching its length exactly, which holds
+    // whether or not such a spec currently exists. `parseSpecIndexEntry`'s
+    // own unit tests (tests/unit/specs.test.ts) cover `pr` staying
+    // `undefined` when the header line is absent.
     expect(specsWithPr.length).toBeGreaterThan(0);
-    expect(specsWithoutPr.length).toBeGreaterThan(0);
 
     for (const spec of specsWithPr) {
       await expect(main.locator(`a[href="${spec.pr}"]`)).toBeVisible();
