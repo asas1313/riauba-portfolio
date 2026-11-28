@@ -281,7 +281,7 @@ Defines the `projects` Astro content collection: a `glob()` loader with
 `base: "./content/projects"` (resolved against the project root, not `src/`) and
 `pattern: "*.md"`, validated against a Zod schema (`title`, `tagline`, `status`, `order`,
 `featured`, `links.{live,docs,repo}`, `stack`). `status` is deliberately an open string, not a
-closed enum — the four existing project files already use three different values (`"live"`,
+closed enum — the five existing project files already use three different values (`"live"`,
 `"active"`, `"case-study"`).
 
 ### `src/components/`

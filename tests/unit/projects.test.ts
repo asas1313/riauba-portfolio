@@ -18,6 +18,7 @@ const projectsDir = fileURLToPath(
 const realProjectFiles = [
   "ai-delivery-pipeline.md",
   "atsidek.md",
+  "forex-agent.md",
   "homelab.md",
   "payments-migration.md",
 ];

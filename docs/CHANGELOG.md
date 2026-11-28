@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+### Added (spec 006 — forex-agent project catalog entry)
+
+- New project catalogue entry, `content/projects/forex-agent.md`: an early-stage (v0.0.1-SNAPSHOT)
+  Java/Spring Boot FX trading agent demo, self-hosted and live at
+  `https://forex-agent.riaubyne.eu/` behind a shared public demo login (admin/admin), appended at
+  the end of the catalogue (`order: 5`, `featured: false` — not shown on the home page, only on
+  `/projects` and its own `/projects/forex-agent` detail page). No schema, component or library
+  code changed.
+
 ### Added (spec 004 — homelab hosting, staging and production deployment)
 
 - Real hosting: both staging and production now run on Andrius' Proxmox homelab, served by Caddy

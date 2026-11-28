@@ -8,6 +8,7 @@ const paths = [
   "/cv/print",
   "/projects",
   "/projects/atsidek",
+  "/projects/forex-agent",
   "/projects/tag/java",
   "/how-this-site-was-built",
 ];
