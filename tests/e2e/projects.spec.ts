@@ -32,6 +32,25 @@ test.describe("/projects catalogue page (AC-1)", () => {
       }
     }
   });
+
+  test("forex-agent (order: 5, featured: false) is the last catalogue entry, after payments-migration (spec 006, AC-1)", async ({
+    page,
+  }) => {
+    const forexAgent = readProjects().find((p) => p.id === "forex-agent")!;
+    const paymentsMigration = readProjects().find(
+      (p) => p.id === "payments-migration",
+    )!;
+    // Sanity-check the fixture itself, not just the rendered position: a
+    // future edit to forex-agent.md's frontmatter that dropped its `order`
+    // below payments-migration's would otherwise still pass the DOM-order
+    // assertion below for the wrong reason (if payments-migration's own
+    // `order` also moved), so pin both facts independently.
+    expect(forexAgent.order).toBeGreaterThan(paymentsMigration.order);
+    expect(forexAgent.featured).toBe(false);
+    await page.goto("/projects");
+    const links = page.locator("[data-testid='project-link']");
+    await expect(links.last()).toHaveAttribute("href", "/projects/forex-agent");
+  });
 });
 
 test.describe("project cards render as actual cards, not a bulleted list (spec 005, task 8)", () => {
@@ -242,5 +261,59 @@ test.describe("/projects/forex-agent detail page (spec 006, AC-2/AC-3)", () => {
     // Not styled/marked as a secret: rendered as plain paragraph/strong text,
     // never inside a <code> element.
     await expect(main.locator("code")).toHaveCount(0);
+  });
+
+  test("renders the 'Demo login' paragraph bold-led, as a real <strong> element (spec 006, decision 1)", async ({
+    page,
+  }) => {
+    await page.goto("/projects/forex-agent");
+    const main = page.locator("main");
+    const strong = main.locator("strong");
+    await expect(strong).toHaveCount(1);
+    await expect(strong).toHaveText("Demo login:");
+    // The bold run itself never leaks raw markdown syntax.
+    const strongText = await strong.innerText();
+    expect(strongText).not.toContain("**");
+  });
+
+  test("renders the 'Coming soon' roadmap as a real <ul>/<li> list naming the three unbuilt capabilities (spec 006, AC-8)", async ({
+    page,
+  }) => {
+    await page.goto("/projects/forex-agent");
+    const main = page.locator("main");
+    await expect(main).toContainText("Coming soon");
+    const comingSoonItems = main.locator("ul:not(.project-tags) li");
+    await expect(comingSoonItems).toHaveCount(3);
+    const itemsText = await comingSoonItems.allInnerTexts();
+    expect(itemsText).toEqual([
+      "Broker connection",
+      "Trading strategies",
+      "Market data",
+    ]);
+    for (const text of itemsText) {
+      // Rendered as a real list item, not literal "- " markdown syntax.
+      expect(text).not.toMatch(/^-\s/);
+    }
+  });
+
+  test("names Java, Spring Boot and the Claude Code delivery pipeline explicitly, while stating broker connection/strategies/market data are not yet built (spec 006, AC-8)", async ({
+    page,
+  }) => {
+    const forexAgent = readProjects().find((p) => p.id === "forex-agent")!;
+    // The claimed stack is real content, not invented by this test.
+    expect(forexAgent.stack).toEqual(
+      expect.arrayContaining(["Java", "Spring Boot", "Claude Code"]),
+    );
+    await page.goto("/projects/forex-agent");
+    const main = page.locator("main");
+    await expect(main).toContainText("Java");
+    await expect(main).toContainText("Spring Boot");
+    await expect(main).toContainText("Claude Code");
+    // "Coming soon" is the mechanism that states what's not built yet,
+    // same pattern as ai-delivery-pipeline.md/atsidek.md's own prose.
+    await expect(main).toContainText("Coming soon");
+    await expect(main).toContainText("Broker connection");
+    await expect(main).toContainText("Trading strategies");
+    await expect(main).toContainText("Market data");
   });
 });

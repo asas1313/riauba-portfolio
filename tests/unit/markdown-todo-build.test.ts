@@ -39,4 +39,18 @@ describe("astro build TODO warning (AC-5) across repeated builds", () => {
     expect(secondRun).toContain("payments-migration.md");
     expect(secondRun).toMatch(/markdown-todo: omitted 1 TODO-marked/);
   }, 60_000);
+
+  // Spec 006, AC-4: content/projects/forex-agent.md has its own real
+  // top-level `TODO (Andrius): ...` paragraph (same pattern as atsidek.md
+  // and payments-migration.md above) and must get the exact same warning
+  // treatment -- once per build, regardless of a warm content-layer cache.
+  it("warns about forex-agent.md's TODO-marked paragraph too, on both a first and a second, cache-warm build (spec 006, AC-4)", () => {
+    const firstRun = runAstroBuild();
+    expect(firstRun).toContain("forex-agent.md");
+    expect(firstRun).toMatch(/markdown-todo: omitted 1 TODO-marked/);
+
+    const secondRun = runAstroBuild();
+    expect(secondRun).toContain("forex-agent.md");
+    expect(secondRun).toMatch(/markdown-todo: omitted 1 TODO-marked/);
+  }, 60_000);
 });
