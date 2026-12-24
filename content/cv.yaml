@@ -73,7 +73,8 @@ work:
       - "Built payment gateway services in Java/Spring Boot processing SEPA, domestic and other clearing types."
       - "Built dynamic routing logic driven by a configurable rule set, selecting the clearing scheme per payment attributes without requiring code changes."
       - "Implemented JWT token validation, required-claims checks, and deduplication on inbound and outbound payment flows."
-      - "Designed microservices communicating via Kafka for scalable, resilient payment event processing."
+      - "Designed event-driven microservices on Kafka and Kafka Streams, with most payment processing built as streams."
+      - "Designed failure recovery for streaming flows: after an outage, processing resumed by rewinding the Kafka consumer offset, while idempotent processing guaranteed that no payment was executed twice."
       - "Built Grafana dashboards and Prometheus alerts to monitor payment services in production."
       - "Operated within a fully automated CI/CD pipeline on Kubernetes, managed with Argo CD and GitHub Actions."
       - "Wrote unit, integration and load tests to validate service behavior under realistic traffic; used GitHub Copilot for AI-assisted development."
@@ -130,6 +131,7 @@ skills:
           "REST",
           "SOAP",
           "Kafka",
+          "Kafka Streams",
           "RabbitMQ",
           "Camunda",
           "Maven",
