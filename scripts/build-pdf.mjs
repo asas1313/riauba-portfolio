@@ -97,6 +97,15 @@ async function main() {
       printBackground: true,
     });
     console.log(`build-pdf: wrote ${OUTPUT_PATH}`);
+
+    // Social preview image (og:image), rendered from /og so its text comes
+    // from content/ like every other page.
+    await page.setViewportSize({ width: 1200, height: 630 });
+    await page.goto(`${BASE_URL}/og`, { waitUntil: "networkidle" });
+    // eslint-disable-next-line no-undef
+    await page.evaluate(() => document.fonts.ready);
+    await page.screenshot({ path: "dist/og-image.png" });
+    console.log("build-pdf: wrote dist/og-image.png");
   } finally {
     if (browser) {
       await browser.close();

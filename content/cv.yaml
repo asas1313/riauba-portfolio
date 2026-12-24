@@ -5,6 +5,7 @@ basics:
   label: "Senior Java Developer · AI Engineer"
   email: "andrius@riauba.org"
   url: "https://riauba.org"
+  metaDescription: "Senior Java Developer and AI Engineer in Vilnius. Payments (SEPA), banking and mainframe-to-microservices migration. CV, projects and case studies."
   location: { city: "Vilnius", countryCode: "LT" }
   remote: "Open to senior backend engineering roles — hybrid in Vilnius or remote B2B"
   profiles:

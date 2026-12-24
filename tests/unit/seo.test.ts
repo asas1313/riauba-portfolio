@@ -55,7 +55,7 @@ describe("buildPageSeo", () => {
     expect(seo.description).toBe("My description");
   });
 
-  it("strips a trailing slash from the path so it matches the non-trailing-slash canonical URL", () => {
+  it("ends page paths in exactly one slash, matching the URL the server serves", () => {
     const withTrailingSlash = buildPageSeo(site, {
       title: "t",
       description: "d",
@@ -69,11 +69,11 @@ describe("buildPageSeo", () => {
     // Trailing and non-trailing variants of the same path are normalised to
     // a single canonical form, so the same route never produces two
     // different canonical URLs.
-    expect(withTrailingSlash.canonical).toBe("https://riauba.org/projects");
+    expect(withTrailingSlash.canonical).toBe("https://riauba.org/projects/");
     expect(withTrailingSlash.canonical).toBe(withoutTrailingSlash.canonical);
   });
 
-  it("does not strip the trailing slash from the root path", () => {
+  it("keeps a single slash on the root path", () => {
     const seo = buildPageSeo(site, {
       title: "t",
       description: "d",
@@ -107,7 +107,7 @@ describe("buildPageSeo", () => {
     // path is always treated as same-origin, never as protocol-relative to
     // a different host.
     expect(seo.canonical.startsWith("https://riauba.org")).toBe(true);
-    expect(seo.canonical).toBe("https://riauba.org/evil.example.com/phish");
+    expect(seo.canonical).toBe("https://riauba.org/evil.example.com/phish/");
   });
 
   it("fix: a fully-qualified absolute https:// foreign URL as path cannot escape riauba.org", () => {
@@ -120,8 +120,8 @@ describe("buildPageSeo", () => {
     // must be discarded; only the pathname is kept and resolved against
     // `site`, so the canonical/OG URL always stays on riauba.org.
     expect(seo.canonical.startsWith("https://riauba.org")).toBe(true);
-    expect(seo.canonical).toBe("https://riauba.org/phish");
-    expect(seo.og.url).toBe("https://riauba.org/phish");
+    expect(seo.canonical).toBe("https://riauba.org/phish/");
+    expect(seo.og.url).toBe("https://riauba.org/phish/");
   });
 
   it("fix: a fully-qualified absolute http:// foreign URL as path cannot escape riauba.org", () => {
@@ -131,8 +131,8 @@ describe("buildPageSeo", () => {
       path: "http://evil.example.com/phish",
     });
     expect(seo.canonical.startsWith("https://riauba.org")).toBe(true);
-    expect(seo.canonical).toBe("https://riauba.org/phish");
-    expect(seo.og.url).toBe("https://riauba.org/phish");
+    expect(seo.canonical).toBe("https://riauba.org/phish/");
+    expect(seo.og.url).toBe("https://riauba.org/phish/");
   });
 
   it("builds matching Open Graph tags", () => {
@@ -146,6 +146,7 @@ describe("buildPageSeo", () => {
       description: "My description",
       type: "website",
       url: "https://riauba.org/",
+      image: "https://riauba.org/og-image.png",
     });
   });
 });
