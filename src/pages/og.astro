@@ -1,0 +1,24 @@
+---
+// Source of the social preview image: scripts/build-pdf.mjs screenshots this
+// route at 1200x630 into dist/og-image.png. Not a page for visitors.
+import { cvForBuild } from "../lib/cv.publish.ts";
+import "../styles/global.css";
+import "../styles/og.css";
+---
+
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Social preview — {cvForBuild.basics.name}</title>
+    <meta name="robots" content="noindex" />
+  </head>
+  <body class="og-card">
+    <main>
+      <h1>{cvForBuild.basics.name}</h1>
+      <p class="og-label">{cvForBuild.basics.label}</p>
+      <p class="og-domain">{new URL(cvForBuild.basics.url).hostname}</p>
+    </main>
+  </body>
+</html>

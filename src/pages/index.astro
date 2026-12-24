@@ -4,19 +4,23 @@ import BaseLayout from "../components/BaseLayout.astro";
 import ProjectCard from "../components/ProjectCard.astro";
 import { cvForBuild } from "../lib/cv.publish.ts";
 import { getFeaturedProjectsSorted } from "../lib/projects.ts";
+import { buildPersonJsonLd } from "../lib/structured-data.ts";
 
 const allProjects = await getCollection("projects");
 const featuredProjects = getFeaturedProjectsSorted(allProjects);
 // A short, dedicated description for search engines (typically truncated
 // around 150-160 chars), distinct from the full `cv.basics.summary` shown
 // in the page body below.
-const shortDescription = `${cvForBuild.basics.label} — portfolio, CV and project case studies.`;
+const shortDescription =
+  cvForBuild.basics.metaDescription ??
+  `${cvForBuild.basics.label} — portfolio, CV and project case studies.`;
 ---
 
 <BaseLayout
   title={`${cvForBuild.basics.name} — ${cvForBuild.basics.label}`}
   description={shortDescription}
   path="/"
+  structuredData={buildPersonJsonLd(cvForBuild)}
 >
   <h1>{cvForBuild.basics.name}</h1>
   <p>{cvForBuild.basics.label}</p>

@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+### Added (SEO and social preview)
+
+- Social preview image (`/og-image.png`, rendered from `/og` at build time), `og:image` and
+  `twitter:card` tags on every page.
+- `/sitemap.xml`, referenced from `robots.txt` when the build is indexable.
+- `Person` JSON-LD on the home page and a longer, dedicated meta description
+  (`basics.metaDescription` in `content/cv.yaml`).
+
+### Fixed (SEO and social preview)
+
+- Canonical and `og:url` now end in a slash, matching the URL the server answers with 200;
+  previously they pointed at a URL that redirected.
+
 ### Added (spec 004 — homelab hosting, staging and production deployment)
 
 - Real hosting: both staging and production now run on Andrius' Proxmox homelab, served by Caddy
