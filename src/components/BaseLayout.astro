@@ -1,5 +1,6 @@
 ---
-import { buildPageSeo } from "../lib/seo.ts";
+import { buildPageSeo, OG_IMAGE } from "../lib/seo.ts";
+import { cvForBuild } from "../lib/cv.publish.ts";
 import { toSafeJsonLd } from "../lib/structured-data.ts";
 import Header from "./Header.astro";
 import Footer from "./Footer.astro";
@@ -60,6 +61,15 @@ const seo = buildPageSeo(Astro.site ?? new URL("https://riauba.org/"), {
     <meta property="og:description" content={seo.og.description} />
     <meta property="og:type" content={seo.og.type} />
     <meta property="og:url" content={seo.og.url} />
+    <meta property="og:site_name" content={cvForBuild.basics.name} />
+    <meta property="og:image" content={seo.og.image} />
+    <meta property="og:image:width" content={String(OG_IMAGE.width)} />
+    <meta property="og:image:height" content={String(OG_IMAGE.height)} />
+    <meta
+      property="og:image:alt"
+      content={`${cvForBuild.basics.name} — ${cvForBuild.basics.label}`}
+    />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <!-- Preload only the above-the-fold body text font (Inter 400, both
          subsets): Inter 600 (headings) and the mono font are deliberately
