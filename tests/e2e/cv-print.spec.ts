@@ -35,7 +35,7 @@ test.describe("/cv/print page", () => {
     expect(hasA4PageRule).toBe(true);
   });
 
-  test("has a noindex robots meta tag and a canonical link pointing at /cv", async ({
+  test("has a noindex robots meta tag and a canonical link pointing at /cv/", async ({
     page,
   }) => {
     await page.goto("/cv/print");
@@ -45,7 +45,7 @@ test.describe("/cv/print page", () => {
     );
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
       "href",
-      "https://riauba.org/cv",
+      "https://riauba.org/cv/",
     );
   });
 

@@ -1,0 +1,35 @@
+/* 1200x630 social preview card (src/pages/og.astro). */
+.og-card {
+  display: flex;
+  align-items: center;
+  width: 1200px;
+  height: 630px;
+  margin: 0;
+  overflow: hidden;
+  background: var(--color-bg);
+  color: var(--color-text);
+}
+
+.og-card main {
+  max-width: none;
+  margin: 0;
+  padding: 0 96px;
+  border-left: 16px solid var(--color-accent);
+}
+
+.og-card h1 {
+  margin: 0 0 24px;
+  font-size: 96px;
+  line-height: 1.1;
+}
+
+.og-card .og-label {
+  margin: 0 0 48px;
+  font-size: 40px;
+}
+
+.og-card .og-domain {
+  margin: 0;
+  color: var(--color-accent);
+  font-size: 32px;
+}

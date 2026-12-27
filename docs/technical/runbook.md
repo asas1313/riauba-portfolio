@@ -226,6 +226,20 @@ exact fix).
 6. Verify: `make smoke ENV=production` — confirm `X-Robots-Tag` is **absent**, `/robots.txt` says
    `Allow: /`, and the canonical URL in the page source reads `https://riauba.org/...`.
 
+## Cloudflare and DNS settings for riauba.org
+
+These live in the Cloudflare dashboard, not in this repository. Andrius applies them himself.
+
+1. **SSL/TLS → Edge Certificates → Always Use HTTPS**: on. Without it `http://riauba.org`
+   serves the site unencrypted.
+2. **SSL/TLS → Edge Certificates → HSTS**: enable with `max-age` of 1 month, without
+   "include subdomains" and without preload. Raise to 12 months once nothing has broken.
+   Browsers cache HSTS, so it cannot be undone quickly.
+3. **DNS → Settings → DNSSEC**: enable. If the domain is registered outside Cloudflare, copy
+   the DS record to the registrar.
+4. **DMARC** (`_dmarc` TXT): once the reports show only legitimate senders, move from `p=none`
+   to `p=quarantine`. Any service that sends as `@riauba.org` needs SPF or DKIM first.
+
 ## Repository hardening
 
 Beyond the application/deploy-workflow scope above, Andrius applies the following one-time

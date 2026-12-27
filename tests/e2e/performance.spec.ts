@@ -28,7 +28,8 @@ for (const path of paths) {
       page,
     }) => {
       await page.goto(path);
-      const scripts = page.locator("script");
+      // JSON-LD is a data block, not executable JavaScript.
+      const scripts = page.locator('script:not([type="application/ld+json"])');
       const count = await scripts.count();
       expect(count).toBeLessThanOrEqual(2);
       const srcs = await scripts.evaluateAll((elements) =>

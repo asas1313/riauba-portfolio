@@ -10,6 +10,8 @@
  * uses to set the `X-Robots-Tag` header — so this file and that header can
  * never disagree within one deployed release.
  */
-export function buildRobotsTxt(noindex: boolean): string {
-  return noindex ? "User-agent: *\nDisallow: /\n" : "User-agent: *\nAllow: /\n";
+export function buildRobotsTxt(noindex: boolean, site: URL): string {
+  if (noindex) return "User-agent: *\nDisallow: /\n";
+  const sitemap = new URL("/sitemap.xml", site).toString();
+  return `User-agent: *\nAllow: /\n\nSitemap: ${sitemap}\n`;
 }

@@ -20,7 +20,7 @@ const realProjectFiles = [
   "atsidek.md",
   "forex-agent.md",
   "homelab.md",
-  "payments-migration.md",
+  "payments-platform.md",
 ];
 
 function readFrontmatter(filename: string): unknown {
@@ -59,9 +59,9 @@ describe("getFeaturedProjectsSorted", () => {
       data: { ...baseData("Self-hosted homelab"), featured: false, order: 3 },
     },
     {
-      id: "payments-migration",
+      id: "payments-platform",
       data: {
-        ...baseData("Payments platform migration"),
+        ...baseData("Payments platform"),
         featured: true,
         order: 4,
       },
@@ -90,7 +90,7 @@ describe("getFeaturedProjectsSorted", () => {
     expect(result.map((entry) => entry.id)).toEqual([
       "atsidek",
       "ai-delivery-pipeline",
-      "payments-migration",
+      "payments-platform",
     ]);
   });
 
@@ -189,9 +189,9 @@ describe("getAllProjectsSorted (AC-1)", () => {
       data: { ...baseData("Self-hosted homelab"), featured: false, order: 3 },
     },
     {
-      id: "payments-migration",
+      id: "payments-platform",
       data: {
-        ...baseData("Payments platform migration"),
+        ...baseData("Payments platform"),
         featured: true,
         order: 4,
       },
@@ -212,7 +212,7 @@ describe("getAllProjectsSorted (AC-1)", () => {
     expect(result.map((entry) => entry.id)).toEqual([
       "atsidek",
       "homelab",
-      "payments-migration",
+      "payments-platform",
     ]);
   });
 
@@ -263,9 +263,9 @@ describe("getAllTagSlugs (AC-3)", () => {
       },
     },
     {
-      id: "payments-migration",
+      id: "payments-platform",
       data: {
-        ...baseData("Payments platform migration"),
+        ...baseData("Payments platform"),
         stack: ["Java", "Spring Boot", "Microservices"],
       },
     },
@@ -287,7 +287,7 @@ describe("getAllTagSlugs (AC-3)", () => {
     expect(java?.label).toBe("Java");
     expect(java?.projects.map((entry) => entry.id)).toEqual([
       "atsidek",
-      "payments-migration",
+      "payments-platform",
     ]);
   });
 

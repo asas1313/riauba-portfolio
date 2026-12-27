@@ -73,3 +73,39 @@ test.describe("SEO metadata", () => {
     expect(homeTitle).not.toBe(notFoundTitle);
   });
 });
+
+test.describe("social preview and discovery", () => {
+  test("home page declares a large preview card and Person JSON-LD", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
+      "content",
+      "https://riauba.org/og-image.png",
+    );
+    await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute(
+      "content",
+      "summary_large_image",
+    );
+    const jsonLd = await page
+      .locator('script[type="application/ld+json"]')
+      .textContent();
+    expect(JSON.parse(jsonLd ?? "")["@type"]).toBe("Person");
+  });
+
+  test("the preview image is a real 1200x630 PNG", async ({ request }) => {
+    const response = await request.get("/og-image.png");
+    expect(response.ok()).toBe(true);
+    const png = await response.body();
+    expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1200, 630]);
+  });
+
+  test("sitemap lists the CV page and leaves out print-only pages", async ({
+    request,
+  }) => {
+    const xml = await (await request.get("/sitemap.xml")).text();
+    expect(xml).toContain("<loc>https://riauba.org/cv/</loc>");
+    expect(xml).not.toContain("/cv/print");
+    expect(xml).not.toContain("/og/");
+  });
+});

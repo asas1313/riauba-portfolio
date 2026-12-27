@@ -12,6 +12,8 @@ export const basicsSchema = z.object({
   label: z.string(),
   email: z.string(),
   url: z.string(),
+  // Home page <meta name="description">; aim for 120-160 characters.
+  metaDescription: z.string().optional(),
   location: z.object({
     city: z.string(),
     countryCode: z.string(),

@@ -33,17 +33,17 @@ test.describe("/projects catalogue page (AC-1)", () => {
     }
   });
 
-  test("forex-agent (order: 5, featured: false) is the last catalogue entry, after payments-migration (spec 006, AC-1)", async ({
+  test("forex-agent (order: 5, featured: false) is the last catalogue entry, after payments-platform (spec 006, AC-1)", async ({
     page,
   }) => {
     const forexAgent = readProjects().find((p) => p.id === "forex-agent")!;
     const paymentsMigration = readProjects().find(
-      (p) => p.id === "payments-migration",
+      (p) => p.id === "payments-platform",
     )!;
     // Sanity-check the fixture itself, not just the rendered position: a
     // future edit to forex-agent.md's frontmatter that dropped its `order`
-    // below payments-migration's would otherwise still pass the DOM-order
-    // assertion below for the wrong reason (if payments-migration's own
+    // below payments-platform's would otherwise still pass the DOM-order
+    // assertion below for the wrong reason (if payments-platform's own
     // `order` also moved), so pin both facts independently.
     expect(forexAgent.order).toBeGreaterThan(paymentsMigration.order);
     expect(forexAgent.featured).toBe(false);
@@ -178,10 +178,10 @@ test.describe("/projects/<slug> detail page (AC-4)", () => {
     expect(primaryBg).not.toBe("transparent");
   });
 
-  test("homelab and payments-migration show zero link buttons", async ({
+  test("homelab and payments-platform show zero link buttons", async ({
     page,
   }) => {
-    for (const id of ["homelab", "payments-migration"]) {
+    for (const id of ["homelab", "payments-platform"]) {
       const project = readProjects().find((p) => p.id === id)!;
       expect(readVisibleProjectLinkKinds(project.links)).toEqual([]);
       await page.goto(`/projects/${id}`);
@@ -222,10 +222,10 @@ test.describe("/projects/<slug> detail page (AC-4)", () => {
 });
 
 test.describe("/projects/<slug> TODO-paragraph stripping (AC-5)", () => {
-  test("atsidek, payments-migration and forex-agent never render the literal text TODO in <main>", async ({
+  test("atsidek, payments-platform and forex-agent never render the literal text TODO in <main>", async ({
     page,
   }) => {
-    for (const id of ["atsidek", "payments-migration", "forex-agent"]) {
+    for (const id of ["atsidek", "payments-platform", "forex-agent"]) {
       await page.goto(`/projects/${id}`);
       const mainText = await page.locator("main").innerText();
       expect(mainText).not.toContain("TODO");

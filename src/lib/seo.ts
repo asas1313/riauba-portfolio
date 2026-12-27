@@ -14,8 +14,12 @@ export interface PageSeo {
     description: string;
     type: "website";
     url: string;
+    image: string;
   };
 }
+
+/** Written to dist/ by scripts/build-pdf.mjs, which screenshots /og. */
+export const OG_IMAGE = { path: "/og-image.png", width: 1200, height: 630 };
 
 /**
  * Resolves `path` against `site` into a canonical URL, guaranteeing the
@@ -38,8 +42,11 @@ export interface PageSeo {
  *   diverges from `site`'s origin, we throw rather than silently return an
  *   off-site URL (fail loudly instead of leaking a foreign canonical/OG URL).
  *
- * Trailing slashes are stripped (except for the root "/") so that
- * "/projects" and "/projects/" resolve to the same canonical URL.
+ * Page paths always end in a slash, because that is the URL the server
+ * actually answers with 200 (Caddy redirects "/cv" to "/cv/"), so
+ * "/projects" and "/projects/" resolve to the same canonical URL. Files
+ * (a last segment with an extension) and "/404" (served from 404.html)
+ * get no slash.
  */
 function resolveCanonicalUrl(site: URL, path: string): string {
   let normalizedPath = path;
@@ -54,9 +61,9 @@ function resolveCanonicalUrl(site: URL, path: string): string {
       `resolveCanonicalUrl: resolved URL "${url.toString()}" escaped site origin "${site.origin}"`,
     );
   }
-  if (url.pathname.length > 1 && url.pathname.endsWith("/")) {
-    url.pathname = url.pathname.replace(/\/+$/, "");
-  }
+  const trimmed = url.pathname.replace(/\/+$/, "");
+  const isFile = /\.[a-z0-9]+$/i.test(trimmed);
+  url.pathname = isFile || trimmed === "/404" ? trimmed : `${trimmed}/`;
   return url.toString();
 }
 
@@ -75,6 +82,7 @@ export function buildPageSeo(site: URL, input: PageSeoInput): PageSeo {
       description: input.description,
       type: "website",
       url: canonical,
+      image: resolveCanonicalUrl(site, OG_IMAGE.path),
     },
   };
 }
