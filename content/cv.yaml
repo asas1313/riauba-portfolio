@@ -5,7 +5,7 @@ basics:
   label: "Senior Java Developer · AI Engineer"
   email: "andrius@riauba.org"
   url: "https://riauba.org"
-  metaDescription: "Senior Java Developer and AI Engineer in Vilnius. Payments (SEPA), banking and mainframe-to-microservices migration. CV, projects and case studies."
+  metaDescription: "Senior Java Developer and AI Engineer in Vilnius. Payments (SEPA), banking and cloud-native microservices. CV, projects and case studies."
   location: { city: "Vilnius", countryCode: "LT" }
   remote: "Open to senior backend engineering roles — hybrid in Vilnius or remote B2B"
   profiles:
@@ -13,7 +13,7 @@ basics:
     - { network: "GitHub", url: "https://github.com/asas1313" }
   summary: >
     Senior Java backend engineer with 8+ years in banking and critical public infrastructure:
-    payments (SEPA, domestic and cross-border clearing), mainframe-to-microservices migration,
+    payments (SEPA, domestic and cross-border clearing), cloud-native microservices,
     national registries and a government case-management system built on Camunda. Combines
     hands-on engineering with a background in business analysis and project management. Now
     building AI-first products and agentic software delivery pipelines with Claude Code,
@@ -66,10 +66,9 @@ work:
     startDate: "2023-02"
     endDate: "2025-07"
     summary: >
-      Core member of a 13-person team (8 engineers) migrating Danske Bank's payment processing
-      from a mainframe legacy system to a cloud-native microservices platform, handling SEPA,
-      domestic and cross-border clearing. Several new customers were onboarded directly onto
-      the cloud-native platform.
+      Core member of a 13-person team (8 engineers) building Danske Bank's new cloud-native
+      microservices payment platform, independent of the mainframe, handling SEPA, domestic and
+      cross-border clearing. Several new customers were onboarded directly onto the new platform.
     highlights:
       - "Built payment gateway services in Java/Spring Boot processing SEPA, domestic and other clearing types."
       - "Built dynamic routing logic driven by a configurable rule set, selecting the clearing scheme per payment attributes without requiring code changes."
@@ -145,7 +144,6 @@ skills:
           "SEPA",
           "Domestic clearing",
           "Cross-border payments",
-          "Mainframe migration",
           "JWT",
         ],
     }

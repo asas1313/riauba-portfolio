@@ -159,10 +159,10 @@ test.describe("/projects/<slug> detail page (AC-4)", () => {
     expect(primaryBg).not.toBe("transparent");
   });
 
-  test("homelab and payments-migration show zero link buttons", async ({
+  test("homelab and payments-platform show zero link buttons", async ({
     page,
   }) => {
-    for (const id of ["homelab", "payments-migration"]) {
+    for (const id of ["homelab", "payments-platform"]) {
       const project = readProjects().find((p) => p.id === id)!;
       expect(readVisibleProjectLinkKinds(project.links)).toEqual([]);
       await page.goto(`/projects/${id}`);
@@ -203,10 +203,10 @@ test.describe("/projects/<slug> detail page (AC-4)", () => {
 });
 
 test.describe("/projects/<slug> TODO-paragraph stripping (AC-5)", () => {
-  test("atsidek and payments-migration never render the literal text TODO in <main>", async ({
+  test("atsidek and payments-platform never render the literal text TODO in <main>", async ({
     page,
   }) => {
-    for (const id of ["atsidek", "payments-migration"]) {
+    for (const id of ["atsidek", "payments-platform"]) {
       await page.goto(`/projects/${id}`);
       const mainText = await page.locator("main").innerText();
       expect(mainText).not.toContain("TODO");

@@ -140,6 +140,10 @@ function noindexSentinelIntegration() {
 // JavaScript by default.
 export default defineConfig({
   output: "static",
+  // The case study was published under this URL first; keep old links working.
+  redirects: {
+    "/projects/payments-migration": "/projects/payments-platform",
+  },
   // Spec 004, task 6: every stylesheet stays an external, content-hashed
   // `_astro/*.css` file — Astro never inlines a `<style>` block's CSS into
   // the HTML, which would otherwise silently need its own `style-src`

@@ -1,6 +1,6 @@
 // Regression test for review 1's BLOCKER 1: `astro build` run twice in a
 // row against unchanged real TODO content (content/projects/atsidek.md and
-// payments-migration.md both have a real top-level TODO paragraph) must
+// payments-platform.md both have a real top-level TODO paragraph) must
 // warn about both files on *every* run, not just the first one against a
 // cold content-layer cache. See src/lib/markdown-todo.ts's "Cache-
 // independent warning" header comment and ADR-0003's Addendum for the full
@@ -31,12 +31,12 @@ describe("astro build TODO warning (AC-5) across repeated builds", () => {
   it("warns about both real TODO-marked project files on a first build, and again on an immediately-following second build with an unchanged, warm content-layer cache", () => {
     const firstRun = runAstroBuild();
     expect(firstRun).toContain("atsidek.md");
-    expect(firstRun).toContain("payments-migration.md");
+    expect(firstRun).toContain("payments-platform.md");
     expect(firstRun).toMatch(/markdown-todo: omitted 1 TODO-marked/);
 
     const secondRun = runAstroBuild();
     expect(secondRun).toContain("atsidek.md");
-    expect(secondRun).toContain("payments-migration.md");
+    expect(secondRun).toContain("payments-platform.md");
     expect(secondRun).toMatch(/markdown-todo: omitted 1 TODO-marked/);
   }, 60_000);
 });
