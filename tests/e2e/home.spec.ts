@@ -92,4 +92,20 @@ test.describe("home page", () => {
       ).toHaveCount(0);
     }
   });
+
+  test("specifically excludes forex-agent, an early-stage featured: false demo (spec 006, AC-1)", async ({
+    page,
+  }) => {
+    const forexAgent = readProjects().find((p) => p.id === "forex-agent")!;
+    // Pin the fixture fact this test relies on, so a future flip of
+    // forex-agent.md's `featured` flag can't silently make this pass for
+    // the wrong reason.
+    expect(forexAgent.featured).toBe(false);
+    await page.goto("/");
+    await expect(
+      page.locator(
+        "[data-testid='project-link'][href=\"/projects/forex-agent\"]",
+      ),
+    ).toHaveCount(0);
+  });
 });
